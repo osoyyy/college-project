@@ -1,0 +1,191 @@
+using System;
+
+class RestaurantOrderingSystem
+{
+    static void Main()
+    {
+        string[] foods = { "Burger", "Pizza", "Chicken", "Fries", "Coke" };
+        double[] prices = { 50, 120, 90, 40, 25 };
+
+        string[,] flavors =
+        {
+            { "Classic", "Cheese", "Bacon" },
+            { "Cheese", "Pepperoni", "Hawaiian" },
+            { "Original", "Spicy", "BBQ" },
+            { "Cheese", "BBQ", "Sour Cream" },
+            { "Regular", "Zero", "N/A" }
+        };
+
+        int[] quantities = new int[foods.Length];
+
+        int choice = -1;
+        int flavorChoice;
+        int quantity;
+
+        double total = 0;
+        double payment = 0;
+        double change;
+
+        string orderAgain = "Y";
+
+        Console.WriteLine("-----RESTAURANT ORDERING SYSTEM-----");
+
+        while (orderAgain.ToUpper() == "Y")
+        {
+            Console.WriteLine("\n--------- MENU ---------");
+
+            for (int i = 0; i < foods.Length; i++)
+            {
+                Console.WriteLine(
+                    (i + 1) + ". " + foods[i] + " - ₱" + prices[i]
+                );
+            }
+
+            Console.Write("\nEnter your choice: ");
+
+            if (!int.TryParse(Console.ReadLine(), out choice))
+            {
+                Console.WriteLine("Invalid choice!");
+                continue;
+            }
+
+            if (choice >= 1 && choice <= foods.Length)
+            {
+                int foodIndex = choice - 1;
+
+                Console.WriteLine(
+                    "\n--- " + foods[foodIndex] + " FLAVORS ---"
+                );
+
+                for (int i = 0; i < 3; i++)
+                {
+                    Console.WriteLine(
+                        (i + 1) + ". " + flavors[foodIndex, i]
+                    );
+                }
+
+                Console.Write("Choose a flavor: ");
+
+                if (!int.TryParse(Console.ReadLine(), out flavorChoice) ||
+                    flavorChoice < 1 ||
+                    flavorChoice > 3)
+                {
+                    Console.WriteLine("Invalid flavor!");
+                    continue;
+                }
+
+                Console.Write("Enter quantity: ");
+
+                if (!int.TryParse(Console.ReadLine(), out quantity) ||
+                    quantity <= 0)
+                {
+                    Console.WriteLine("Invalid quantity!");
+                    continue;
+                }
+
+                double itemTotal = prices[foodIndex] * quantity;
+                total = total + itemTotal;
+
+                quantities[foodIndex] += quantity;
+
+                Console.WriteLine("\n--------- ORDER ---------");
+                Console.WriteLine("Food: " + foods[foodIndex]);
+
+                Console.WriteLine(
+                    "Flavor: " + flavors[foodIndex, flavorChoice - 1]
+                );
+
+                Console.WriteLine("Quantity: " + quantity);
+                Console.WriteLine("Item Total: ₱" + itemTotal);
+                Console.WriteLine("Current Total: ₱" + total);
+
+                while (true)
+                {
+                    Console.Write("\nOrder Again? Yes/No ): ");
+                    orderAgain = Console.ReadLine();
+
+                    if (string.IsNullOrWhiteSpace(orderAgain))
+                    {
+                       Console.WriteLine( "Invalid input! Please enter Yes, or No."
+                        );
+                        continue;
+                    }
+
+                    orderAgain = orderAgain.Trim().ToUpper();
+
+                    if (orderAgain == "Y" || orderAgain == "YES")
+                    {
+                        orderAgain = "Y";
+                        break;
+                    }
+                    else if (orderAgain == "N" || orderAgain == "NO")
+                    {
+                        orderAgain = "N";
+                        break;
+                    }
+                    else
+                    {
+                       Console.WriteLine( "Invalid input! Please enter Yes, or No."
+                        );
+                    }
+                }
+            }
+            else
+            {
+                Console.WriteLine("Invalid choice!");
+            }
+        }
+
+        Console.WriteLine("TOTAL BILL: ₱" + total);
+
+        while (payment < total)
+        {
+            Console.Write("Enter payment: ₱");
+
+            if (!double.TryParse(Console.ReadLine(), out payment))
+            {
+                Console.WriteLine("Invalid payment!");
+                payment = 0;
+                continue;
+            }
+
+            if (payment <= 0)
+            {
+                Console.WriteLine("Invalid payment!");
+                payment = 0;
+            }
+            else if (payment < total)
+            {
+                Console.WriteLine("Insufficient payment!");
+            }
+        }
+
+        change = payment - total;
+
+        Console.WriteLine("\n================================");
+        Console.WriteLine("             RECEIPT");
+        Console.WriteLine("================================");
+
+        for (int i = 0; i < foods.Length; i++)
+        {
+            if (quantities[i] > 0)
+            {
+                double subtotal = quantities[i] * prices[i];
+
+                Console.WriteLine(
+                    foods[i] + " x " +
+                    quantities[i] +
+                    " = ₱" + subtotal
+                );
+            }
+        }
+
+        Console.WriteLine("--------------------------------");
+        Console.WriteLine("TOTAL BILL: ₱" + total);
+        Console.WriteLine("PAYMENT: ₱" + payment);
+        Console.WriteLine("CHANGE: ₱" + change);
+        Console.WriteLine("--------------------------------");
+
+        Console.WriteLine("Thank you for ordering!");
+    }
+}
